@@ -1,5 +1,7 @@
 # Enterprise Document Intelligence
 
+**[Try the hosted interactive demo](https://mygitmyth.github.io/MyGitmyth/demos/rag/)** — no installation or API key. Hosted mode runs deterministic Python in the browser; optional server-side integrations require the local setup described below.
+
 ![Tests](https://github.com/MyGitmyth/enterprise-rag-platform/actions/workflows/ci.yml/badge.svg)
 
 A local-first, citation-driven document question-answering system for enterprise policies. It demonstrates how to build a retrieval-augmented application that returns inspectable evidence rather than treating an LLM response as an authoritative answer.
@@ -205,3 +207,5 @@ RAG_RETRIEVER=qdrant-hash uvicorn enterprise_rag.api:app
 This uses the actual Qdrant Python client's in-memory collection and cosine query API, not a simulated vector database. BM25 rankings and positive vector hits are combined with weighted reciprocal rank fusion. Retrieval diagnostics include both lexical and dense scores. The default feature-hash encoder is deterministic and does **not** claim semantic embedding quality.
 
 For actual model embeddings, start local Ollama, pull `nomic-embed-text`, and launch with `RAG_RETRIEVER=qdrant-ollama`. The same Qdrant collection and citation guard are used. This variant requires local model availability; the CI Qdrant job uses the deterministic encoder, no external vector service. Local Qdrant collections are rebuilt on each corpus refresh; SQLite retains the parsed corpus cache. No hosted vector cluster is provisioned.
+
+**Verified integration:** The Qdrant CI job completed successfully using the real client and a deterministic hash encoder. [GitHub Actions evidence](https://github.com/MyGitmyth/enterprise-rag-platform/actions/runs/51088907363).
