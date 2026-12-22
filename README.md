@@ -194,3 +194,14 @@ docs/                  Design decisions, risks, and next steps
 - No confidential employer, assessment, or classroom materials are included.
 
 See [design decisions](docs/design.md) for tradeoffs and the next development iteration.
+
+## Optional Qdrant hybrid retrieval
+
+```bash
+pip install -e '.[api,vector]'
+RAG_RETRIEVER=qdrant-hash uvicorn enterprise_rag.api:app
+```
+
+This uses the actual Qdrant Python client's in-memory collection and cosine query API, not a simulated vector database. BM25 rankings and positive vector hits are combined with weighted reciprocal rank fusion. Retrieval diagnostics include both lexical and dense scores. The default feature-hash encoder is deterministic and does **not** claim semantic embedding quality.
+
+For actual model embeddings, start local Ollama, pull `nomic-embed-text`, and launch with `RAG_RETRIEVER=qdrant-ollama`. The same Qdrant collection and citation guard are used. This variant requires local model availability; the CI Qdrant job uses the deterministic encoder, no external vector service. Local Qdrant collections are rebuilt on each corpus refresh; SQLite retains the parsed corpus cache. No hosted vector cluster is provisioned.

@@ -17,7 +17,16 @@ def refresh_index(app: FastAPI) -> dict:
     with app.state.refresh_lock:
         chunks, stats = app.state.store.refresh(app.state.corpus_root)
         # Readers capture one complete immutable index snapshot. No partial update.
-        index = Index(chunks)
+        backend = os.getenv("RAG_RETRIEVER", "bm25")
+        if backend == "bm25":
+            index = Index(chunks)
+        elif backend in {"qdrant-hash", "qdrant-ollama"}:
+            from .qdrant_index import QdrantIndex
+            vectorizer = Ollama(embedding_model=os.getenv("OLLAMA_EMBED_MODEL","nomic-embed-text")) if backend == "qdrant-ollama" else None
+            index = QdrantIndex(chunks, vectorizer)
+        else:
+            raise ValueError("Unknown RAG_RETRIEVER")
+        app.state.retriever = backend
         app.state.snapshot = (index, stats.to_dict(), app.state.store.documents())
         return stats.to_dict()
 
@@ -44,7 +53,7 @@ def home() -> str:
 def health(request: Request) -> dict:
     index, stats, _ = request.app.state.snapshot
     return {"status": "ok", "chunks": len(index.chunks), "documents": stats["documents"],
-            "mode": "offline-bm25", "last_refresh": stats,
+            "mode": request.app.state.retriever, "last_refresh": stats,
             "model_enabled": os.getenv("ENABLE_OLLAMA")=="1", "model": os.getenv("OLLAMA_CHAT_MODEL","qwen3:4b")}
 
 @app.get("/documents")
