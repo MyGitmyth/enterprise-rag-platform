@@ -61,3 +61,9 @@ class APITests(unittest.TestCase):
             self.assertEqual(client.get("/health").json()["last_refresh"]["added"],1)
         with TestClient(app) as client:
             self.assertEqual(client.get("/health").json()["last_refresh"]["reused"],1)
+    def test_model_disabled_and_transport_error(self):
+        with patch.dict(os.environ,{"ENABLE_OLLAMA":"0"}),TestClient(app) as client:
+            self.assertEqual(client.post("/ask",json={"question":"annual leave","mode":"ollama"}).status_code,503)
+        with patch.dict(os.environ,{"ENABLE_OLLAMA":"1"}),patch("enterprise_rag.api.Ollama") as model,TestClient(app) as client:
+            model.return_value.chat.side_effect=OSError("offline")
+            self.assertEqual(client.post("/ask",json={"question":"annual leave","mode":"ollama"}).status_code,502)

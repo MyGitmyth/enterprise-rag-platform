@@ -30,7 +30,7 @@ def main() -> None:
                 else:
                     raise RuntimeError("Demo server not healthy")
                 with sync_playwright() as p:
-                    browser = p.chromium.launch()
+                    browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_EXECUTABLE"),args=["--no-sandbox"])
                     page = browser.new_page(viewport={"width":1280,"height":1024},device_scale_factor=1)
                     errors = []
                     page.on("pageerror",lambda exc:errors.append(str(exc)))

@@ -4,6 +4,8 @@ from importlib.resources import files
 import os
 from pathlib import Path
 from threading import Lock
+from typing import Literal
+from .ollama import Ollama
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -27,11 +29,12 @@ async def lifespan(app: FastAPI):
     refresh_index(app)
     yield
 
-app = FastAPI(title="Enterprise RAG Platform", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Enterprise RAG Platform", version="0.3.0", lifespan=lifespan)
 
 class Query(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     k: int = Field(default=5, ge=1, le=20)
+    mode: Literal["extractive","ollama"] = "extractive"
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def home() -> str:
@@ -41,7 +44,8 @@ def home() -> str:
 def health(request: Request) -> dict:
     index, stats, _ = request.app.state.snapshot
     return {"status": "ok", "chunks": len(index.chunks), "documents": stats["documents"],
-            "mode": "offline-bm25", "last_refresh": stats}
+            "mode": "offline-bm25", "last_refresh": stats,
+            "model_enabled": os.getenv("ENABLE_OLLAMA")=="1", "model": os.getenv("OLLAMA_CHAT_MODEL","qwen3:4b")}
 
 @app.get("/documents")
 def documents(request: Request) -> dict:
@@ -60,6 +64,12 @@ def refresh(request: Request) -> dict:
 def ask(query: Query, request: Request) -> dict:
     try:
         index, _, _ = request.app.state.snapshot
-        return answer_question(query.question, index, k=query.k).to_dict()
+        if query.mode=="ollama" and os.getenv("ENABLE_OLLAMA")!="1":
+            raise HTTPException(503,"Local model is disabled; start Ollama and set ENABLE_OLLAMA=1.")
+        selector=Ollama(chat_model=os.getenv("OLLAMA_CHAT_MODEL","qwen3:4b")) if query.mode=="ollama" else None
+        result=answer_question(query.question, index, selector=selector, k=query.k)
+        if result.mode=="selector-error":
+            raise HTTPException(502,"Local evidence selection failed; no answer was returned.")
+        return result.to_dict()
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc

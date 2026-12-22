@@ -40,7 +40,7 @@ footer{max-width:1260px;padding:0 32px 28px;margin:auto;color:var(--muted);font-
 <div class="layout">
 <section class="panel" aria-labelledby="question-heading">
 <h2 id="question-heading">Ask a question</h2>
-<form id="question-form"><label for="question">Question about the policy corpus</label><textarea id="question" maxlength="2000" required placeholder="What is the annual leave policy?"></textarea><div class="controls"><label for="top-k">Retrieve <select id="top-k"><option value="3">3 chunks</option><option value="5" selected>5 chunks</option><option value="8">8 chunks</option></select></label><button class="primary" id="ask" type="submit">Find evidence</button></div></form>
+<form id="question-form"><label for="question">Question about the policy corpus</label><textarea id="question" maxlength="2000" required placeholder="What is the annual leave policy?"></textarea><div class="controls" style="flex-wrap:wrap"><label for="mode">Answer mode <select id="mode"><option value="extractive">Offline extraction</option><option value="ollama" disabled>Local Ollama</option></select></label><label for="top-k">Retrieve <select id="top-k"><option value="3">3 chunks</option><option value="5" selected>5 chunks</option><option value="8">8 chunks</option></select></label><button class="primary" id="ask" type="submit">Find evidence</button></div></form>
 <div class="suggest"><button type="button" data-question="How many annual paid leave days accrue?">Annual leave</button><button type="button" data-question="Who approves purchase orders above 5000 dollars?">Purchase approvals</button><button type="button" data-question="How soon must security incidents be reported after discovery?">Security incidents</button><button type="button" data-question="What is the cafeteria lunch menu?">Out-of-scope example</button></div>
 <div class="divider"></div><div class="result-top"><h2>Answer &amp; evidence</h2><span id="result-status" class="status" role="status">Ready</span></div>
 <p class="answer empty" id="answer" aria-live="polite">Choose a sample question or enter your own to inspect source passages.</p><div class="citations" id="citations"></div>
@@ -64,6 +64,7 @@ async function loadCorpus(){
     $("document-count").textContent=health.documents;
     $("chunk-count").textContent=health.chunks;
     $("engine").textContent="BM25 · local";
+    $("mode").querySelector('[value="ollama"]').disabled=!health.model_enabled;
     const docs=corpus.documents.map(doc=>{const li=element("li","doc");const row=element("div","doc-row");row.append(element("span","doc-name",doc.source),element("span","doc-info",doc.chunks+" chunks"));li.append(row);return li});
     $("documents").replaceChildren(...docs);
     showRefresh(corpus.last_refresh);
@@ -90,7 +91,7 @@ function renderAnswer(result){
 $("question-form").addEventListener("submit",async event=>{
   event.preventDefault();const question=$("question").value.trim();if(!question)return;
   $("ask").disabled=true;status("Searching…");$("answer").textContent="Searching the indexed corpus…";$("citations").replaceChildren();$("hits").replaceChildren();
-  try{renderAnswer(await request("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,k:Number($("top-k").value)})}))}
+  try{renderAnswer(await request("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,k:Number($("top-k").value),mode:$("mode").value})}))}
   catch(error){status("Request failed","warning");$("answer").className="answer error";$("answer").textContent=error.message}
   finally{$("ask").disabled=false}
 });

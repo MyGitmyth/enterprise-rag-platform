@@ -4,7 +4,7 @@
 
 A local-first, citation-driven document question-answering system for enterprise policies. It demonstrates how to build a retrieval-augmented application that returns inspectable evidence rather than treating an LLM response as an authoritative answer.
 
-**Status:** v0.2 — working local MVP with a browser demo and persistent parsed-document cache. Offline mode is tested; live Ollama model performance has not yet been benchmarked.
+**Status:** v0.3 — working local MVP with a browser demo, persistent parsed-document cache, and explicitly opt-in local LLM evidence selection. Offline mode is tested; live model results are separate.
 
 ## Why this project?
 
@@ -92,7 +92,7 @@ curl -X POST http://127.0.0.1:8000/ask \
   -d '{"question":"Who approves purchase orders above 5000 dollars?","k":3}'
 ```
 
-The API currently serves the offline lexical/extractive mode. `CORPUS_DIR` changes the corpus directory and `CORPUS_DB` changes the SQLite cache path (default: `.cache/corpus.sqlite3`). The cache contains document text and must remain private for any sensitive corpus.
+The API defaults to offline lexical/extractive mode. With a local Ollama service running, set `ENABLE_OLLAMA=1 OLLAMA_CHAT_MODEL=qwen3:4b` when starting Uvicorn, then select Local Ollama in the browser or pass `"mode":"ollama"` to `POST /ask`. This uses BM25 retrieval and model-assisted citation selection; request failures are visible server errors. Hybrid dense retrieval remains available through the CLI. `CORPUS_DIR` changes the corpus directory and `CORPUS_DB` changes the SQLite cache path (default: `.cache/corpus.sqlite3`). The cache contains document text and must remain private for any sensitive corpus.
 
 | Endpoint | Purpose |
 |---|---|
@@ -114,7 +114,7 @@ ollama pull qwen3:4b
 enterprise-rag --ollama "What authentication do privileged accounts require?"
 ```
 
-The optional path computes local dense embeddings and fuses their rankings with BM25. The LLM selects exact source passages; unknown chunk IDs and unmatched quotations are rejected. Model failures result in abstention during selection. Index embedding failures currently surface as errors. API mode does not enable the optional model.
+The optional path computes local dense embeddings and fuses their rankings with BM25. The LLM selects exact source passages; unknown chunk IDs and unmatched quotations are rejected. Model failures result in abstention during selection. Index embedding failures currently surface as errors. API mode supports explicitly opt-in chat evidence selection using lexical retrieval; the dense hybrid path remains CLI-only.
 
 **Validation status:** dense fusion and citation handling were unit tested with deterministic test doubles; the live Ollama models and Docker image were not run in the initial development environment.
 
@@ -133,7 +133,7 @@ Results from the included synthetic, 15-question demo corpus:
 | Source retrieval top-1 | 100% | 12 answerable queries |
 | Expected quotation success | 100% | 12 answerable queries |
 | Abstention on unanswerable examples | 100% | 3 unanswerable queries |
-| Local unit and API tests | 29/29 | Included test suite |
+| Local unit and API tests | 30/30 | Included test suite |
 
 The full per-question results are in [evaluation/results.json](evaluation/results.json). These queries were authored alongside six synthetic policy documents; results demonstrate reproducibility, **not general-purpose accuracy** or real-world enterprise performance. No live LLM benchmark is represented.
 
@@ -166,7 +166,7 @@ python -m playwright install chromium
 python tests/browser_smoke.py
 ```
 
-The initial v0.2 environment lacked a functional Chromium executable; API/HTTP checks passed and browser-level validation is delegated to CI.
+The browser job captures a real completed evidence query as a downloadable screenshot. [See browser workflow runs and screenshot artifacts](https://github.com/MyGitmyth/enterprise-rag-platform/actions/workflows/ci.yml). The [cross-repository HTTP evaluation](https://github.com/MyGitmyth/llm-eval-observability/tree/main/integration) exercises this API against the authored gold cases. The [live local model smoke](https://github.com/MyGitmyth/llm-eval-observability/actions/workflows/live-model.yml) records actual local model requests when available.
 
 ## Repository structure
 
