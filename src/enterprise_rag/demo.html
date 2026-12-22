@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Intelligence — Enterprise RAG</title>
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#171e28;--muted:#a6b3c5;--line:#2a3543;--ink:#f2f6fb;--accent:#84e6be;--accent-deep:#1a4639;--warn:#f5c777}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none} button,input,textarea,select{font:inherit} button{cursor:pointer} button:disabled{opacity:.55;cursor:wait}
+header{border-bottom:1px solid var(--line)} .top{max-width:1260px;padding:18px 32px;margin:auto;display:flex;align-items:center;gap:13px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700;letter-spacing:-.03em}.mark{height:31px;width:31px;border:1px solid #3b927a;background:#1d3b34;border-radius:9px;display:grid;place-items:center;color:var(--accent);font-size:17px}
+.nav{display:flex;gap:20px;align-items:center;color:var(--muted);font-size:13px}.nav a{color:var(--muted)}.nav a:hover{color:var(--ink)}
+main{max-width:1260px;margin:auto;padding:38px 32px 48px}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.045em;margin:8px 0 11px;font-weight:720} .intro{color:var(--muted);max-width:740px;margin:0;font-size:15px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 28px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 18px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.metric strong{font-size:24px;font-weight:650;letter-spacing:-.04em}.metric strong.online{font-size:19px;color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0} h2{font-size:18px;letter-spacing:-.03em;margin:0 0 15px} h3{font-size:14px;letter-spacing:-.01em;margin:0}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 8px} textarea{width:100%;resize:vertical;min-height:100px;border:1px solid #394658;background:#101720;color:var(--ink);border-radius:10px;padding:13px 15px;outline:none} textarea:focus,button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px} .controls label{margin:0;display:flex;align-items:center;gap:8px}
+select{background:#101720;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px}.primary{border:0;background:var(--accent);color:#10261e;font-weight:700;padding:11px 18px;border-radius:8px}.secondary{background:transparent;color:var(--ink);border:1px solid #3a495b;padding:8px 12px;border-radius:8px;font-size:13px}
+.suggest{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 22px}.suggest button{padding:6px 10px;color:#c9d5e3;background:#202b37;border:1px solid #344355;border-radius:7px;font-size:12px;text-align:left}.suggest button:hover{border-color:var(--accent)}
+.divider{height:1px;background:var(--line);margin:18px 0}.result-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.result-top h2{margin:0}
+.status{font-size:12px;color:var(--muted);padding:4px 9px;border-radius:100px;border:1px solid var(--line);white-space:nowrap}.status.success{color:var(--accent);background:var(--accent-deep);border-color:#285e4b}.status.warning{color:var(--warn);border-color:#765c3e;background:#332b20}
+.answer{white-space:pre-wrap;font-size:16px;line-height:1.65;padding:15px 0;margin:0;overflow-wrap:anywhere}.answer.empty{color:var(--muted);font-size:14px}
+.citations{display:flex;flex-direction:column;gap:10px}.citation{background:#111922;border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px 14px;border-radius:8px}.citation-head{font-size:13px;font-weight:650;color:#c7f6df;overflow-wrap:anywhere}.citation-meta{font-size:12px;color:var(--muted);margin-top:4px}.citation blockquote{margin:10px 0 0;font-size:14px;color:#dde7f0;overflow-wrap:anywhere}
+.side-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}.side-head h2{margin:0}.docs,.hits{list-style:none;padding:0;margin:0}.doc,.hit{padding:11px 0;border-bottom:1px solid var(--line)}.doc:last-child,.hit:last-child{border-bottom:0}.doc-row,.hit-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.doc-name,.hit-name{font-size:13px;overflow-wrap:anywhere}.doc-info,.hit-score{font-size:12px;color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums}.meter{height:4px;border-radius:4px;background:#273443;overflow:hidden;margin:8px 0 3px}.meter span{display:block;height:100%;background:#648ab8;border-radius:4px}.subtle{font-size:12px;color:var(--muted);margin:10px 0 0}.error{color:#f8b4ad}.refresh-detail{font-size:12px;color:var(--muted);margin:6px 0 0;min-height:19px}
+footer{max-width:1260px;padding:0 32px 28px;margin:auto;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.top,main,footer{padding-left:18px;padding-right:18px}main{padding-top:25px}}@media(max-width:480px){.metrics{gap:7px}.metric{padding:12px 9px}.metric strong{font-size:21px}.metric strong.online{font-size:14px}.nav{gap:10px}.brand{font-size:14px}.panel{padding:16px}.metric small{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><span class="mark" aria-hidden="true">↳</span>Enterprise RAG</div><nav class="nav"><a href="/docs">API docs</a><a href="https://github.com/MyGitmyth/enterprise-rag-platform">Source code ↗</a></nav></div></header>
+<main>
+<div class="eyebrow">Document intelligence</div>
+<h1>Ask your enterprise documents.</h1>
+<p class="intro">Explore a fictional policy corpus. Every answer includes verifiable source passages; the system can abstain when it lacks sufficient evidence.</p>
+<div class="metrics"><div class="metric"><small>Indexed documents</small><strong id="document-count">—</strong></div><div class="metric"><small>Evidence chunks</small><strong id="chunk-count">—</strong></div><div class="metric"><small>Retrieval engine</small><strong class="online" id="engine">Checking…</strong></div></div>
+<div class="layout">
+<section class="panel" aria-labelledby="question-heading">
+<h2 id="question-heading">Ask a question</h2>
+<form id="question-form"><label for="question">Question about the policy corpus</label><textarea id="question" maxlength="2000" required placeholder="What is the annual leave policy?"></textarea><div class="controls"><label for="top-k">Retrieve <select id="top-k"><option value="3">3 chunks</option><option value="5" selected>5 chunks</option><option value="8">8 chunks</option></select></label><button class="primary" id="ask" type="submit">Find evidence</button></div></form>
+<div class="suggest"><button type="button" data-question="How many annual paid leave days accrue?">Annual leave</button><button type="button" data-question="Who approves purchase orders above 5000 dollars?">Purchase approvals</button><button type="button" data-question="How soon must security incidents be reported after discovery?">Security incidents</button><button type="button" data-question="What is the cafeteria lunch menu?">Out-of-scope example</button></div>
+<div class="divider"></div><div class="result-top"><h2>Answer &amp; evidence</h2><span id="result-status" class="status" role="status">Ready</span></div>
+<p class="answer empty" id="answer" aria-live="polite">Choose a sample question or enter your own to inspect source passages.</p><div class="citations" id="citations"></div>
+</section>
+<aside>
+<section class="panel" aria-labelledby="corpus-heading"><div class="side-head"><h2 id="corpus-heading">Indexed sources</h2><button id="refresh" class="secondary" type="button">Refresh</button></div><ul class="docs" id="documents"></ul><p class="refresh-detail" id="refresh-detail" role="status">Loading corpus…</p></section>
+<section class="panel" style="margin-top:20px" aria-labelledby="retrieval-heading"><h2 id="retrieval-heading">Retrieval diagnostics</h2><ul class="hits" id="hits"></ul><p class="subtle" id="diagnostic-note">Ranked sources and raw BM25 scores appear after a query. Scores are not calibrated confidence probabilities.</p></section>
+</aside>
+</div>
+</main>
+<footer><span>Synthetic Northstar policies · Local demonstration · No API keys required</span><span>Evidence is not a guarantee of relevance or truth.</span></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function element(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}
+async function request(path,options={}){const response=await fetch(path,options);if(!response.ok){let error;try{error=await response.json()}catch{}throw new Error(typeof error?.detail==="string"?error.detail:"Request failed ("+response.status+")")}return response.json()}
+function showRefresh(stats){$("refresh-detail").textContent=stats.added+" added · "+stats.updated+" changed · "+stats.reused+" reused · "+stats.removed+" removed"}
+async function loadCorpus(){
+  try{
+    const [health,corpus]=await Promise.all([request("/health"),request("/documents")]);
+    $("document-count").textContent=health.documents;
+    $("chunk-count").textContent=health.chunks;
+    $("engine").textContent="BM25 · local";
+    const docs=corpus.documents.map(doc=>{const li=element("li","doc");const row=element("div","doc-row");row.append(element("span","doc-name",doc.source),element("span","doc-info",doc.chunks+" chunks"));li.append(row);return li});
+    $("documents").replaceChildren(...docs);
+    showRefresh(corpus.last_refresh);
+  }catch(error){$("engine").textContent="Unavailable";$("refresh-detail").textContent=error.message;$("refresh-detail").classList.add("error")}
+}
+function status(text,cls=""){$("result-status").className="status "+cls;$("result-status").textContent=text}
+function renderAnswer(result){
+  $("answer").className="answer";
+  $("answer").textContent=result.answer;
+  status(result.status==="evidence_found"?"Evidence found":"Insufficient evidence",result.status==="evidence_found"?"success":"warning");
+  $("citations").replaceChildren(...result.citations.map((citation,i)=>{
+    const card=element("article","citation");
+    card.append(element("div","citation-head","["+ (i+1) +"] "+citation.source),element("div","citation-meta",citation.section+" · "+citation.location),element("blockquote","",citation.quote));
+    return card;
+  }));
+  const max=Math.max(1,...result.retrieval.map(hit=>hit.lexical_score));
+  $("hits").replaceChildren(...result.retrieval.map((hit,i)=>{
+    const li=element("li","hit"), row=element("div","hit-row"), meter=element("div","meter"), bar=element("span","");
+    row.append(element("span","hit-name",(i+1)+". "+hit.source),element("span","hit-score",hit.lexical_score.toFixed(2)));
+    bar.style.width=Math.min(100,100*hit.lexical_score/max)+"%";meter.append(bar);li.append(row,meter);return li;
+  }));
+  $("diagnostic-note").textContent=result.retrieval.length?"Raw BM25 scores; bar length is relative to the top score, not confidence.":"No lexical matches retrieved.";
+}
+$("question-form").addEventListener("submit",async event=>{
+  event.preventDefault();const question=$("question").value.trim();if(!question)return;
+  $("ask").disabled=true;status("Searching…");$("answer").textContent="Searching the indexed corpus…";$("citations").replaceChildren();$("hits").replaceChildren();
+  try{renderAnswer(await request("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,k:Number($("top-k").value)})}))}
+  catch(error){status("Request failed","warning");$("answer").className="answer error";$("answer").textContent=error.message}
+  finally{$("ask").disabled=false}
+});
+document.querySelectorAll("[data-question]").forEach(button=>button.addEventListener("click",()=>{
+  $("question").value=button.dataset.question;$("question").focus();
+}));
+$("refresh").addEventListener("click",async()=>{
+  $("refresh").disabled=true;$("refresh-detail").classList.remove("error");$("refresh-detail").textContent="Refreshing corpus…";
+  try{await request("/refresh",{method:"POST"});await loadCorpus()}
+  catch(error){$("refresh-detail").textContent=error.message;$("refresh-detail").classList.add("error")}
+  finally{$("refresh").disabled=false}
+});
+loadCorpus();
+</script>
+</body>
+</html>

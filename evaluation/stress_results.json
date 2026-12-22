@@ -1,0 +1,329 @@
+{
+  "questions": 20,
+  "answerable": 13,
+  "unanswerable": 7,
+  "recall_at_3": 1.0,
+  "expected_quote_success": 0.6923076923076923,
+  "negative_abstention_rate": 0.42857142857142855,
+  "outcomes": {
+    "correct_abstention": 3,
+    "correct_quote": 9,
+    "false_evidence": 4,
+    "missed_answer": 1,
+    "wrong_quote": 3
+  },
+  "cases": [
+    {
+      "id": "S01",
+      "category": "paraphrase",
+      "question": "What is the yearly vacation entitlement for a full-time employee?",
+      "expected_source": "leave.md",
+      "expected_quote_contains": "18 days",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "leave.md",
+        "leave.md"
+      ],
+      "answer": "[1] Full-time employees accrue 18 days of annual paid leave per calendar year.",
+      "citation_sources": [
+        "leave.md"
+      ]
+    },
+    {
+      "id": "S02",
+      "category": "paraphrase",
+      "question": "Can employees roll over vacation days to the following year?",
+      "expected_source": "leave.md",
+      "expected_quote_contains": "5 unused",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "leave.md",
+        "leave.md",
+        "travel.md"
+      ],
+      "answer": "[1] Employees may carry over up to 5 unused annual leave days into the next calendar year.",
+      "citation_sources": [
+        "leave.md"
+      ]
+    },
+    {
+      "id": "S03",
+      "category": "paraphrase",
+      "question": "How much advance notice is needed to request annual leave?",
+      "expected_source": "leave.md",
+      "expected_quote_contains": "10 business days",
+      "outcome": "wrong_quote",
+      "retrieved_sources": [
+        "leave.md",
+        "leave.md",
+        "security.md"
+      ],
+      "answer": "[1] Employees may carry over up to 5 unused annual leave days into the next calendar year.",
+      "citation_sources": [
+        "leave.md"
+      ]
+    },
+    {
+      "id": "S04",
+      "category": "paraphrase",
+      "question": "Do administrative accounts need multifactor authentication?",
+      "expected_source": "security.md",
+      "expected_quote_contains": "multifactor",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "security.md"
+      ],
+      "answer": "[1] Privileged accounts require phishing-resistant multifactor authentication.",
+      "citation_sources": [
+        "security.md"
+      ]
+    },
+    {
+      "id": "S05",
+      "category": "paraphrase",
+      "question": "Which person must authorize access to production databases?",
+      "expected_source": "security.md",
+      "expected_quote_contains": "database owner",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "security.md",
+        "data-retention.md",
+        "support.md"
+      ],
+      "answer": "[1] Access to production databases requires a documented request and approval by the database owner.",
+      "citation_sources": [
+        "security.md"
+      ]
+    },
+    {
+      "id": "S06",
+      "category": "paraphrase",
+      "question": "How quickly should a suspected security breach be reported?",
+      "expected_source": "security.md",
+      "expected_quote_contains": "1 hour",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "security.md"
+      ],
+      "answer": "[1] Report suspected security incidents to the security operations team within 1 hour of discovery.",
+      "citation_sources": [
+        "security.md"
+      ]
+    },
+    {
+      "id": "S07",
+      "category": "paraphrase",
+      "question": "How much time do travelers have to file reimbursement claims after returning?",
+      "expected_source": "travel.md",
+      "expected_quote_contains": "30 calendar days",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "travel.md",
+        "data-retention.md",
+        "support.md"
+      ],
+      "answer": "[1] Expense reimbursement claims must be submitted within 30 calendar days of a completed trip.",
+      "citation_sources": [
+        "travel.md"
+      ]
+    },
+    {
+      "id": "S08",
+      "category": "paraphrase",
+      "question": "What room rate is allowed for business hotel accommodation?",
+      "expected_source": "travel.md",
+      "expected_quote_contains": "180 dollars",
+      "outcome": "missed_answer",
+      "retrieved_sources": [
+        "travel.md",
+        "leave.md"
+      ],
+      "answer": "No sufficiently relevant verified passage was found.",
+      "citation_sources": []
+    },
+    {
+      "id": "S09",
+      "category": "numeric",
+      "question": "Who can approve a purchase order for 6000 dollars?",
+      "expected_source": "procurement.md",
+      "expected_quote_contains": "finance director",
+      "outcome": "wrong_quote",
+      "retrieved_sources": [
+        "procurement.md",
+        "procurement.md",
+        "travel.md"
+      ],
+      "answer": "[1] New suppliers must complete vendor onboarding and a risk assessment before the first purchase order is released.",
+      "citation_sources": [
+        "procurement.md"
+      ]
+    },
+    {
+      "id": "S10",
+      "category": "numeric",
+      "question": "Who can approve a purchase order for 2000 dollars?",
+      "expected_source": "procurement.md",
+      "expected_quote_contains": "department manager",
+      "outcome": "wrong_quote",
+      "retrieved_sources": [
+        "procurement.md",
+        "procurement.md",
+        "travel.md"
+      ],
+      "answer": "[1] New suppliers must complete vendor onboarding and a risk assessment before the first purchase order is released.",
+      "citation_sources": [
+        "procurement.md"
+      ]
+    },
+    {
+      "id": "S11",
+      "category": "paraphrase",
+      "question": "For what period do anonymized analytics records remain available?",
+      "expected_source": "data-retention.md",
+      "expected_quote_contains": "24 months",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "data-retention.md",
+        "data-retention.md"
+      ],
+      "answer": "[1] Anonymized analytics event records are retained for 24 months.",
+      "citation_sources": [
+        "data-retention.md"
+      ]
+    },
+    {
+      "id": "S12",
+      "category": "paraphrase",
+      "question": "How quickly must a priority two degradation ticket receive a response?",
+      "expected_source": "support.md",
+      "expected_quote_contains": "2 hours",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "support.md",
+        "support.md",
+        "data-retention.md"
+      ],
+      "answer": "[1] Priority two service degradation tickets must receive an initial response within 2 hours.",
+      "citation_sources": [
+        "support.md"
+      ]
+    },
+    {
+      "id": "S13",
+      "category": "paraphrase",
+      "question": "After how long does an unresolved P1 outage go to an incident commander?",
+      "expected_source": "support.md",
+      "expected_quote_contains": "30 minutes",
+      "outcome": "correct_quote",
+      "retrieved_sources": [
+        "support.md",
+        "data-retention.md",
+        "support.md"
+      ],
+      "answer": "[1] Escalate unresolved priority one outages to the incident commander after 30 minutes.",
+      "citation_sources": [
+        "support.md"
+      ]
+    },
+    {
+      "id": "S14",
+      "category": "unknown-overlap",
+      "question": "Can employees cash out their unused annual leave days?",
+      "expected_source": null,
+      "expected_quote_contains": null,
+      "outcome": "false_evidence",
+      "retrieved_sources": [
+        "leave.md",
+        "leave.md",
+        "travel.md"
+      ],
+      "answer": "[1] Employees may carry over up to 5 unused annual leave days into the next calendar year.",
+      "citation_sources": [
+        "leave.md"
+      ]
+    },
+    {
+      "id": "S15",
+      "category": "unknown-overlap",
+      "question": "What is the penalty for a late expense reimbursement claim?",
+      "expected_source": null,
+      "expected_quote_contains": null,
+      "outcome": "false_evidence",
+      "retrieved_sources": [
+        "travel.md"
+      ],
+      "answer": "[1] Expense reimbursement claims must be submitted within 30 calendar days of a completed trip.",
+      "citation_sources": [
+        "travel.md"
+      ]
+    },
+    {
+      "id": "S16",
+      "category": "unknown-overlap",
+      "question": "What is the retention period for employee payroll records?",
+      "expected_source": null,
+      "expected_quote_contains": null,
+      "outcome": "false_evidence",
+      "retrieved_sources": [
+        "data-retention.md",
+        "data-retention.md",
+        "leave.md"
+      ],
+      "answer": "[1] The records owner must authorize deletion after retention expires.",
+      "citation_sources": [
+        "data-retention.md"
+      ]
+    },
+    {
+      "id": "S17",
+      "category": "unknown-overlap",
+      "question": "What is the approved hotel room rate for international travel in Paris?",
+      "expected_source": null,
+      "expected_quote_contains": null,
+      "outcome": "correct_abstention",
+      "retrieved_sources": [
+        "travel.md",
+        "procurement.md"
+      ],
+      "answer": "No sufficiently relevant verified passage was found.",
+      "citation_sources": []
+    },
+    {
+      "id": "S18",
+      "category": "unknown-overlap",
+      "question": "Does the security team provide an anonymous reporting hotline?",
+      "expected_source": null,
+      "expected_quote_contains": null,
+      "outcome": "false_evidence",
+      "retrieved_sources": [
+        "security.md"
+      ],
+      "answer": "[1] Report suspected security incidents to the security operations team within 1 hour of discovery.",
+      "citation_sources": [
+        "security.md"
+      ]
+    },
+    {
+      "id": "S19",
+      "category": "unknown",
+      "question": "Does the cafeteria serve breakfast?",
+      "expected_source": null,
+      "expected_quote_contains": null,
+      "outcome": "correct_abstention",
+      "retrieved_sources": [],
+      "answer": "No sufficiently relevant verified passage was found.",
+      "citation_sources": []
+    },
+    {
+      "id": "S20",
+      "category": "unknown",
+      "question": "Which health insurer covers orthodontics?",
+      "expected_source": null,
+      "expected_quote_contains": null,
+      "outcome": "correct_abstention",
+      "retrieved_sources": [],
+      "answer": "No sufficiently relevant verified passage was found.",
+      "citation_sources": []
+    }
+  ]
+}

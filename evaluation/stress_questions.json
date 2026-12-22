@@ -1,0 +1,22 @@
+[
+  {"id":"S01","category":"paraphrase","question":"What is the yearly vacation entitlement for a full-time employee?","source":"leave.md","quote_contains":"18 days"},
+  {"id":"S02","category":"paraphrase","question":"Can employees roll over vacation days to the following year?","source":"leave.md","quote_contains":"5 unused"},
+  {"id":"S03","category":"paraphrase","question":"How much advance notice is needed to request annual leave?","source":"leave.md","quote_contains":"10 business days"},
+  {"id":"S04","category":"paraphrase","question":"Do administrative accounts need multifactor authentication?","source":"security.md","quote_contains":"multifactor"},
+  {"id":"S05","category":"paraphrase","question":"Which person must authorize access to production databases?","source":"security.md","quote_contains":"database owner"},
+  {"id":"S06","category":"paraphrase","question":"How quickly should a suspected security breach be reported?","source":"security.md","quote_contains":"1 hour"},
+  {"id":"S07","category":"paraphrase","question":"How much time do travelers have to file reimbursement claims after returning?","source":"travel.md","quote_contains":"30 calendar days"},
+  {"id":"S08","category":"paraphrase","question":"What room rate is allowed for business hotel accommodation?","source":"travel.md","quote_contains":"180 dollars"},
+  {"id":"S09","category":"numeric","question":"Who can approve a purchase order for 6000 dollars?","source":"procurement.md","quote_contains":"finance director"},
+  {"id":"S10","category":"numeric","question":"Who can approve a purchase order for 2000 dollars?","source":"procurement.md","quote_contains":"department manager"},
+  {"id":"S11","category":"paraphrase","question":"For what period do anonymized analytics records remain available?","source":"data-retention.md","quote_contains":"24 months"},
+  {"id":"S12","category":"paraphrase","question":"How quickly must a priority two degradation ticket receive a response?","source":"support.md","quote_contains":"2 hours"},
+  {"id":"S13","category":"paraphrase","question":"After how long does an unresolved P1 outage go to an incident commander?","source":"support.md","quote_contains":"30 minutes"},
+  {"id":"S14","category":"unknown-overlap","question":"Can employees cash out their unused annual leave days?","source":null},
+  {"id":"S15","category":"unknown-overlap","question":"What is the penalty for a late expense reimbursement claim?","source":null},
+  {"id":"S16","category":"unknown-overlap","question":"What is the retention period for employee payroll records?","source":null},
+  {"id":"S17","category":"unknown-overlap","question":"What is the approved hotel room rate for international travel in Paris?","source":null},
+  {"id":"S18","category":"unknown-overlap","question":"Does the security team provide an anonymous reporting hotline?","source":null},
+  {"id":"S19","category":"unknown","question":"Does the cafeteria serve breakfast?","source":null},
+  {"id":"S20","category":"unknown","question":"Which health insurer covers orthodontics?","source":null}
+]

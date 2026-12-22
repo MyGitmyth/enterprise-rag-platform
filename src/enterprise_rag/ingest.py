@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import hashlib
+from io import BytesIO
 import re
 
 @dataclass(frozen=True)
@@ -67,26 +68,42 @@ def markdown_chunks(source: str, text: str, limit: int = 180) -> list[Chunk]:
     chunks.extend(_chunk_lines(source, section, lines, limit))
     return chunks
 
-def load_corpus(root: Path, limit: int = 180) -> list[Chunk]:
+SUPPORTED_SUFFIXES = {".md", ".txt", ".pdf"}
+
+def document_paths(root: Path) -> list[Path]:
     root = root.resolve()
     if not root.is_dir():
         raise ValueError(f"Corpus directory not found: {root}")
+    return sorted(path for path in root.rglob("*")
+                  if path.is_file() and not path.is_symlink()
+                  and path.suffix.lower() in SUPPORTED_SUFFIXES)
+
+def parse_document(source: str, payload: bytes, limit: int = 180) -> list[Chunk]:
+    """Parse the same bytes used for the content fingerprint."""
+    if limit < 20:
+        raise ValueError("chunk size must be at least 20 words")
+    suffix = Path(source).suffix.lower()
+    if suffix in (".md", ".txt"):
+        return markdown_chunks(source, payload.decode("utf-8"), limit)
+    if suffix == ".pdf":
+        try:
+            from pypdf import PdfReader
+        except ImportError as exc:
+            raise RuntimeError("Install the pdf extra to ingest PDFs") from exc
+        chunks = []
+        for page_no, page in enumerate(PdfReader(BytesIO(payload)).pages, 1):
+            body = page.extract_text() or ""
+            chunks.extend(_chunk_lines(source, f"Page {page_no}",
+                                       list(enumerate(body.splitlines(), 1)), limit,
+                                       f"page {page_no}, extracted lines"))
+        return chunks
+    raise ValueError(f"Unsupported document format: {suffix}")
+
+def load_corpus(root: Path, limit: int = 180) -> list[Chunk]:
+    root = root.resolve()
     chunks = []
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.is_symlink():
-            continue
-        source = path.relative_to(root).as_posix()
-        suffix = path.suffix.lower()
-        if suffix in (".md", ".txt"):
-            chunks.extend(markdown_chunks(source, path.read_text(encoding="utf-8"), limit))
-        elif suffix == ".pdf":
-            try:
-                from pypdf import PdfReader
-            except ImportError as exc:
-                raise RuntimeError("Install the pdf extra to ingest PDFs") from exc
-            for page_no, page in enumerate(PdfReader(path).pages, 1):
-                body = page.extract_text() or ""
-                chunks.extend(_chunk_lines(source, f"Page {page_no}", list(enumerate(body.splitlines(),1)),limit, f"page {page_no}, extracted lines"))
+    for path in document_paths(root):
+        chunks.extend(parse_document(path.relative_to(root).as_posix(), path.read_bytes(), limit))
     if not chunks:
         raise ValueError("No readable text chunks in corpus")
     return chunks

@@ -8,3 +8,6 @@ build/
 dist/
 .coverage
 .pytest_cache/
+.cache/
+*.sqlite3
+*.sqlite3-journal

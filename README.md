@@ -1,8 +1,10 @@
 # Enterprise Document Intelligence
 
+![Tests](https://github.com/MyGitmyth/enterprise-rag-platform/actions/workflows/ci.yml/badge.svg)
+
 A local-first, citation-driven document question-answering system for enterprise policies. It demonstrates how to build a retrieval-augmented application that returns inspectable evidence rather than treating an LLM response as an authoritative answer.
 
-**Status:** Working MVP. Offline mode is tested; the optional live Ollama path is not yet benchmarked.
+**Status:** v0.2 — working local MVP with a browser demo and persistent parsed-document cache. Offline mode is tested; live Ollama model performance has not yet been benchmarked.
 
 ## Why this project?
 
@@ -13,7 +15,7 @@ Employees often need precise answers from internal documents, but generic chatbo
 ```mermaid
 flowchart LR
     A[Markdown / Text / PDF] --> B[Section-aware ingestion]
-    B --> C[Chunks with provenance]
+    B --> C[SQLite cache: chunks and SHA-256 fingerprints]
     C --> D[BM25 index]
     C -. Optional .-> E[Ollama embeddings]
     Q[Question] --> D
@@ -24,7 +26,7 @@ flowchart LR
     F -. Optional .-> H[Ollama citation selection]
     G --> I[Exact quote validation and response]
     H --> I
-    I --> J[CLI / API response]
+    I --> J[CLI / FastAPI browser demo]
 ```
 
 ## Engineering highlights
@@ -33,7 +35,8 @@ flowchart LR
 - Dependency-free BM25 lexical ranking; optional dense embeddings through local Ollama, fused using weighted reciprocal rank fusion.
 - Evidence-first answers with exact quotations and citation metadata; documents are treated as untrusted input.
 - Deterministic offline demo that needs no API key, paid model, GPU or cloud account.
-- FastAPI interface with validated request payloads and an interactive OpenAPI documentation page.
+- FastAPI interface with validated request payloads, interactive OpenAPI docs, and a responsive browser demo with citations, ranked retrieval diagnostics and corpus refresh.
+- SQLite-backed parsed-document cache with SHA-256 change detection; atomic updates, deletions and rollback on parse failures. Ranking indexes are rebuilt from cached chunks after refresh.
 - Unit and API integration tests, an executable retrieval benchmark, and a GitHub Actions workflow.
 - Container definition running as an unprivileged user.
 
@@ -79,7 +82,9 @@ python -m pip install -e ".[api,pdf]" httpx
 uvicorn enterprise_rag.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000/docs in your browser, or use:
+Open **http://127.0.0.1:8000/** for the interactive query demo, or http://127.0.0.1:8000/docs for OpenAPI documentation. The browser demo shows source passages, retrieval rankings, indexed documents and change statistics.
+
+Or use the API directly:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/ask \
@@ -87,7 +92,17 @@ curl -X POST http://127.0.0.1:8000/ask \
   -d '{"question":"Who approves purchase orders above 5000 dollars?","k":3}'
 ```
 
-The API currently serves the offline lexical/extractive mode. Its corpus is loaded at startup; `CORPUS_DIR` changes the corpus directory. It is a local demonstration, not an authenticated multi-tenant service.
+The API currently serves the offline lexical/extractive mode. `CORPUS_DIR` changes the corpus directory and `CORPUS_DB` changes the SQLite cache path (default: `.cache/corpus.sqlite3`). The cache contains document text and must remain private for any sensitive corpus.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | Browser demo |
+| `GET /health` | Index metrics and latest refresh counts |
+| `GET /documents` | Source catalog |
+| `POST /refresh` | Reconcile added, changed and removed documents |
+| `POST /ask` | Query a complete index snapshot |
+
+This is a local demonstration, not an authenticated multi-tenant service. A failed refresh preserves the previous usable snapshot and returns an error; callers must not mistake that snapshot for current data.
 
 ## Optional local LLM and semantic retrieval
 
@@ -118,9 +133,40 @@ Results from the included synthetic, 15-question demo corpus:
 | Source retrieval top-1 | 100% | 12 answerable queries |
 | Expected quotation success | 100% | 12 answerable queries |
 | Abstention on unanswerable examples | 100% | 3 unanswerable queries |
-| Local unit and API tests | 17/17 | Included test suite |
+| Local unit and API tests | 29/29 | Included test suite |
 
 The full per-question results are in [evaluation/results.json](evaluation/results.json). These queries were authored alongside six synthetic policy documents; results demonstrate reproducibility, **not general-purpose accuracy** or real-world enterprise performance. No live LLM benchmark is represented.
+
+### Challenge evaluation
+
+A separate 20-question diagnostic set tests paraphrases, numerical comparisons, and out-of-scope requests that share policy vocabulary. No retrieval or answer-selection tuning was performed against these cases.
+
+| Metric | Result |
+|---|---:|
+| Expected source recall@3 | 13/13 (100%) |
+| Expected quotation success | 9/13 (69.2%) |
+| Correct abstention on unanswerable questions | 3/7 (42.9%) |
+| False evidence on unanswerable questions | 4/7 |
+
+Reproduce with:
+
+```bash
+python evaluation/stress.py --output evaluation/stress_results.json
+```
+
+Exact quotations are not a substitute for semantic answer validation. Inspect [the detailed challenge results](evaluation/stress_results.json) and [failure analysis](docs/design.md#challenge-set-findings).
+
+### Browser checks
+
+An additional CI job installs Chromium through Playwright, checks the UI for evidence, abstention, refresh and mobile overflow, and uploads a screenshot as a workflow artifact. To run it locally:
+
+```bash
+python -m pip install -e ".[api]" playwright
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
+
+The initial v0.2 environment lacked a functional Chromium executable; API/HTTP checks passed and browser-level validation is delegated to CI.
 
 ## Repository structure
 
@@ -138,7 +184,7 @@ docs/                  Design decisions, risks, and next steps
 - Exact source quotations establish provenance but do not guarantee relevance, truth, completeness or resistance to prompt injection.
 - Lexical abstention is a simple uncalibrated overlap heuristic. It can answer an unrelated question sharing key terms or miss a paraphrase.
 - The included PDFs adapter extracts native text only; scanned/OCR, table structure, layout, and complex documents need further work.
-- The index is in memory and rebuilt at startup. There is no access control, persistence, incremental ingestion, distributed search, reranker or production monitoring yet.
+- Parsed text is cached in SQLite, but the BM25 ranking index is rebuilt on refresh. Embeddings are not persisted. There is no authentication, distributed search, reranker or production monitoring yet.
 - No confidential employer, assessment, or classroom materials are included.
 
 See [design decisions](docs/design.md) for tradeoffs and the next development iteration.
