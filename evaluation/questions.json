@@ -1,0 +1,17 @@
+[
+ {"question":"How many days of annual paid leave do full-time employees accrue?","source":"leave.md","quote_contains":"18 days"},
+ {"question":"How many unused annual leave days can employees carry over?","source":"leave.md","quote_contains":"5 unused"},
+ {"question":"When must annual leave requests be submitted before planned absence?","source":"leave.md","quote_contains":"10 business days"},
+ {"question":"What authentication do privileged accounts require?","source":"security.md","quote_contains":"multifactor authentication"},
+ {"question":"How soon must security incidents be reported after discovery?","source":"security.md","quote_contains":"1 hour"},
+ {"question":"When must expense reimbursement claims be submitted?","source":"travel.md","quote_contains":"30 calendar days"},
+ {"question":"What is the nightly limit for standard hotel rooms?","source":"travel.md","quote_contains":"180 dollars"},
+ {"question":"Who approves purchase orders above 5000 dollars?","source":"procurement.md","quote_contains":"finance director"},
+ {"question":"What must new suppliers complete before a first purchase order?","source":"procurement.md","quote_contains":"risk assessment"},
+ {"question":"How long are anonymized analytics event records retained?","source":"data-retention.md","quote_contains":"24 months"},
+ {"question":"What is the initial response time for priority one outage tickets?","source":"support.md","quote_contains":"15 minutes"},
+ {"question":"Who receives escalated unresolved priority one outages?","source":"support.md","quote_contains":"incident commander"},
+ {"question":"What is the cafeteria lunch menu?","source":null},
+ {"question":"Which dental insurer covers orthodontics?","source":null},
+ {"question":"What are the parking garage opening hours?","source":null}
+]

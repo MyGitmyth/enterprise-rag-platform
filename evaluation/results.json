@@ -1,0 +1,223 @@
+{
+  "corpus_chunks": 12,
+  "questions": 15,
+  "answerable": 12,
+  "unanswerable": 3,
+  "source_recall_at_3": 1.0,
+  "source_top_1": 1.0,
+  "exact_expected_quote_success": 1.0,
+  "unanswerable_abstention_rate": 1.0,
+  "median_latency_ms": 0.069,
+  "cases": [
+    {
+      "question": "How many days of annual paid leave do full-time employees accrue?",
+      "expected_source": "leave.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "leave.md",
+        "leave.md",
+        "travel.md"
+      ],
+      "answer": "[1] Full-time employees accrue 18 days of annual paid leave per calendar year.",
+      "latency_ms": 0.293
+    },
+    {
+      "question": "How many unused annual leave days can employees carry over?",
+      "expected_source": "leave.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "leave.md",
+        "leave.md",
+        "travel.md"
+      ],
+      "answer": "[1] Employees may carry over up to 5 unused annual leave days into the next calendar year.",
+      "latency_ms": 0.092
+    },
+    {
+      "question": "When must annual leave requests be submitted before planned absence?",
+      "expected_source": "leave.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "leave.md",
+        "leave.md",
+        "travel.md"
+      ],
+      "answer": "[1] Submit annual leave requests through the employee portal at least 10 business days before the planned absence.",
+      "latency_ms": 0.092
+    },
+    {
+      "question": "What authentication do privileged accounts require?",
+      "expected_source": "security.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "security.md",
+        "procurement.md"
+      ],
+      "answer": "[1] Privileged accounts require phishing-resistant multifactor authentication.",
+      "latency_ms": 0.102
+    },
+    {
+      "question": "How soon must security incidents be reported after discovery?",
+      "expected_source": "security.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "security.md",
+        "data-retention.md",
+        "support.md"
+      ],
+      "answer": "[1] Report suspected security incidents to the security operations team within 1 hour of discovery.",
+      "latency_ms": 0.091
+    },
+    {
+      "question": "When must expense reimbursement claims be submitted?",
+      "expected_source": "travel.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "travel.md",
+        "support.md",
+        "data-retention.md"
+      ],
+      "answer": "[1] Expense reimbursement claims must be submitted within 30 calendar days of a completed trip.",
+      "latency_ms": 0.067
+    },
+    {
+      "question": "What is the nightly limit for standard hotel rooms?",
+      "expected_source": "travel.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "travel.md"
+      ],
+      "answer": "[1] Employees may book standard hotel rooms up to 180 dollars per night before taxes unless a manager approves an exception.",
+      "latency_ms": 0.047
+    },
+    {
+      "question": "Who approves purchase orders above 5000 dollars?",
+      "expected_source": "procurement.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "procurement.md",
+        "travel.md",
+        "travel.md"
+      ],
+      "answer": "[1] Purchase orders above 5000 dollars require written approval from the finance director.",
+      "latency_ms": 0.069
+    },
+    {
+      "question": "What must new suppliers complete before a first purchase order?",
+      "expected_source": "procurement.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "procurement.md",
+        "procurement.md",
+        "support.md"
+      ],
+      "answer": "[1] New suppliers must complete vendor onboarding and a risk assessment before the first purchase order is released.",
+      "latency_ms": 0.077
+    },
+    {
+      "question": "How long are anonymized analytics event records retained?",
+      "expected_source": "data-retention.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "data-retention.md",
+        "data-retention.md"
+      ],
+      "answer": "[1] Anonymized analytics event records are retained for 24 months.",
+      "latency_ms": 0.055
+    },
+    {
+      "question": "What is the initial response time for priority one outage tickets?",
+      "expected_source": "support.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "support.md",
+        "support.md",
+        "leave.md"
+      ],
+      "answer": "[1] Priority one outage tickets must receive an initial response within 15 minutes.",
+      "latency_ms": 0.079
+    },
+    {
+      "question": "Who receives escalated unresolved priority one outages?",
+      "expected_source": "support.md",
+      "recall_at_3": true,
+      "top_1": true,
+      "correct": true,
+      "status": "evidence_found",
+      "retrieved": [
+        "support.md",
+        "support.md"
+      ],
+      "answer": "[1] Escalate unresolved priority one outages to the incident commander after 30 minutes.",
+      "latency_ms": 0.054
+    },
+    {
+      "question": "What is the cafeteria lunch menu?",
+      "expected_source": null,
+      "recall_at_3": null,
+      "top_1": null,
+      "correct": true,
+      "status": "insufficient_evidence",
+      "retrieved": [],
+      "answer": "No sufficiently relevant verified passage was found.",
+      "latency_ms": 0.026
+    },
+    {
+      "question": "Which dental insurer covers orthodontics?",
+      "expected_source": null,
+      "recall_at_3": null,
+      "top_1": null,
+      "correct": true,
+      "status": "insufficient_evidence",
+      "retrieved": [],
+      "answer": "No sufficiently relevant verified passage was found.",
+      "latency_ms": 0.028
+    },
+    {
+      "question": "What are the parking garage opening hours?",
+      "expected_source": null,
+      "recall_at_3": null,
+      "top_1": null,
+      "correct": true,
+      "status": "insufficient_evidence",
+      "retrieved": [
+        "support.md"
+      ],
+      "answer": "No sufficiently relevant verified passage was found.",
+      "latency_ms": 0.042
+    }
+  ]
+}
