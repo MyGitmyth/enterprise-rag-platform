@@ -10,6 +10,12 @@ A local-first, citation-driven document question-answering system for enterprise
 
 Employees often need precise answers from internal documents, but generic chatbots can invent details or obscure their sources. This application ingests a small policy corpus, retrieves relevant passages, and returns exact quotations with source, section, and location. When it cannot identify sufficient evidence, it abstains.
 
+## Demo screenshot
+
+Captured from the actual running application by the GitHub Actions browser smoke test using synthetic data.
+
+![Completed interactive demo](docs/demo.png)
+
 ## Architecture
 
 ```mermaid
