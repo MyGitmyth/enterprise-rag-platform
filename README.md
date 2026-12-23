@@ -163,9 +163,12 @@ Results from the included synthetic, 15-question demo corpus:
 |---|---:|---:|
 | Source retrieval recall@3 | 100% | 12 answerable queries |
 | Source retrieval top-1 | 100% | 12 answerable queries |
+| Source retrieval MRR | 1.000 | 12 answerable queries |
 | Expected quotation success | 100% | 12 answerable queries |
 | Abstention on unanswerable examples | 100% | 3 unanswerable queries |
 | Local unit and API tests | 30/30 | Included test suite |
+
+Mean reciprocal rank (MRR) averages the reciprocal rank of the first retrieved expected source over the answerable queries: rank 1 scores 1, rank 3 scores 1/3, and a miss scores 0, so it makes ranking position explicit where recall@3 only records presence. Each case in the results also carries its own `reciprocal_rank` (`null` for unanswerable questions, which are excluded from the mean). Like the other figures here, it describes this small synthetic benchmark only.
 
 The full per-question results are in [evaluation/results.json](evaluation/results.json). These queries were authored alongside six synthetic policy documents; results demonstrate reproducibility, **not general-purpose accuracy** or real-world enterprise performance. No live LLM benchmark is represented.
 
