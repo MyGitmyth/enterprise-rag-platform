@@ -209,3 +209,27 @@ This uses the actual Qdrant Python client's in-memory collection and cosine quer
 For actual model embeddings, start local Ollama, pull `nomic-embed-text`, and launch with `RAG_RETRIEVER=qdrant-ollama`. The same Qdrant collection and citation guard are used. This variant requires local model availability; the CI Qdrant job uses the deterministic encoder, no external vector service. Local Qdrant collections are rebuilt on each corpus refresh; SQLite retains the parsed corpus cache. No hosted vector cluster is provisioned.
 
 **Verified integration:** The Qdrant CI job completed successfully using the real client and a deterministic hash encoder. [GitHub Actions evidence](https://github.com/MyGitmyth/enterprise-rag-platform/actions/runs/51088907363).
+
+## Structure-aware parsing, reranker and shared model gateway
+
+Markdown parser v2 preserves short fenced code blocks and pipe-table groups as atomic chunks, with exact line spans and original whitespace. Oversized blocks are split to keep the configured word bound; parser versioning automatically invalidates old cache entries. PDF ingestion remains native extracted text (no claim of OCR or layout reconstruction).
+
+Set `RAG_RERANK=1` to re-rank a bounded candidate pool using first-stage rank, token coverage and ordered bigrams. The optional second stage works with BM25 and the existing Qdrant dense/hybrid backends. It is a transparent heuristic, not a trained cross-encoder.
+
+Reproduce a comparison on the unchanged challenge set:
+
+```bash
+python evaluation/compare_retrievers.py
+# With .[vector], Ollama and nomic-embed-text running locally:
+python evaluation/compare_retrievers.py --semantic --output semantic-comparison.json
+```
+
+| 20-case challenge metric | BM25 | BM25 + rerank |
+|---|---:|---:|
+| Source recall@3 (13 answerable) | 13/13 | 13/13 |
+| Expected quote success | 9/13 | 9/13 |
+| Negative abstention | 3/7 | 3/7 |
+
+The reranker did **not** improve these measured lexical outcomes and adds some latency. It is opt-in; see [per-case results](evaluation/retriever_comparison.json). The simple 15-case sanity benchmark still passes; the challenge failures remain documented.
+
+Optional shared gateway mode: run [Smart LLM Gateway](https://github.com/MyGitmyth/smart-llm-gateway) on port 8088 with a synthetic-data team token and Ollama route. Start RAG with `ENABLE_GATEWAY=1 GATEWAY_TEAM_TOKEN=...`, then POST `{"question":"How many annual paid leave days accrue?","mode":"gateway","k":3}` to `/ask`. An exact-substring citation guard still validates model-selected quotes. Model failures or malformed JSON cannot produce unchecked free-form answers. The `live-model-integration` CI job evaluates actual Ollama embeddings in Qdrant and exercises the shared gateway from both RAG and the HR collaboration service; see Actions for measured results. Quote matching is not entailment validation, and the demo is not suitable for confidential records.

@@ -26,6 +26,10 @@ def refresh_index(app: FastAPI) -> dict:
             index = QdrantIndex(chunks, vectorizer)
         else:
             raise ValueError("Unknown RAG_RETRIEVER")
+        if os.getenv("RAG_RERANK")=="1":
+            from .rerank import RerankedIndex
+            index=RerankedIndex(index)
+            backend += "+rerank"
         app.state.retriever = backend
         app.state.snapshot = (index, stats.to_dict(), app.state.store.documents())
         return stats.to_dict()
@@ -43,7 +47,7 @@ app = FastAPI(title="Enterprise RAG Platform", version="0.3.0", lifespan=lifespa
 class Query(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     k: int = Field(default=5, ge=1, le=20)
-    mode: Literal["extractive","ollama"] = "extractive"
+    mode: Literal["extractive","ollama","gateway"] = "extractive"
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def home() -> str:
@@ -76,6 +80,10 @@ def ask(query: Query, request: Request) -> dict:
         if query.mode=="ollama" and os.getenv("ENABLE_OLLAMA")!="1":
             raise HTTPException(503,"Local model is disabled; start Ollama and set ENABLE_OLLAMA=1.")
         selector=Ollama(chat_model=os.getenv("OLLAMA_CHAT_MODEL","qwen3:4b")) if query.mode=="ollama" else None
+        if query.mode=="gateway":
+            if os.getenv("ENABLE_GATEWAY")!="1":raise HTTPException(503,"Gateway is disabled.")
+            from .gateway_client import GatewaySelector
+            selector=GatewaySelector(os.environ.get("GATEWAY_TEAM_TOKEN",""))
         result=answer_question(query.question, index, selector=selector, k=query.k)
         if result.mode=="selector-error":
             raise HTTPException(502,"Local evidence selection failed; no answer was returned.")

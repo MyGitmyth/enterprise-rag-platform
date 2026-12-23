@@ -40,3 +40,55 @@ jobs:
       - run: pip install ".[api,vector]" httpx
       - run: python -c "import qdrant_client"
       - run: python -m unittest discover -s tests -p test_qdrant.py -v
+  live-model-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MyGitmyth/smart-llm-gateway
+          ref: e96e830275aeb01a79e49215076bed4809a5cfcb
+          path: gateway
+      - uses: actions/checkout@v4
+        with:
+          repository: MyGitmyth/agentic-enterprise-assistant
+          ref: 80c8900b4781a7dc0c2cd767461c831caa9c991c
+          path: assistant
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install ".[api,vector]" "./gateway[api]" ./assistant
+      - name: Start Ollama and download local models
+        run: |
+          docker run -d --name rag-ollama -p 127.0.0.1:11434:11434 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/version
+          docker exec rag-ollama ollama pull qwen3:0.6b
+          docker exec rag-ollama ollama pull nomic-embed-text
+      - name: Evaluate semantic Qdrant retrieval
+        run: python evaluation/compare_retrievers.py --semantic --output semantic-comparison.json
+      - name: Start shared gateway and verify model integrations
+        env:
+          GATEWAY_TEAMS_JSON: '{"portfolio":{"token":"ci-synthetic-token-not-a-secret","daily_tokens":100000,"daily_cost_microusd":0}}'
+          GATEWAY_TEAM_TOKEN: ci-synthetic-token-not-a-secret
+          GATEWAY_PROVIDER_ORDER: ollama
+          OLLAMA_MODEL: qwen3:0.6b
+        run: |
+          uvicorn llm_gateway.api:app --host 127.0.0.1 --port 8088 > /tmp/gateway.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8088/health; then break; fi
+            sleep 1
+          done
+          python evaluation/live_integration.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-and-retrieval-results
+          path: |
+            semantic-comparison.json
+            live-integration.json
+      - if: always()
+        run: docker rm -f rag-ollama || true

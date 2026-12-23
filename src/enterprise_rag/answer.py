@@ -70,7 +70,7 @@ def answer_question(question:str,index:Index,selector:EvidenceSelector|None=None
     diagnostics=[{"chunk_id":h.chunk.id,"source":h.chunk.source,"score":round(h.score,5),"lexical_score":round(h.lexical_score,5),"dense_score":h.dense_score} for h in hits]
     mode="extractive"
     if selector and hits:
-        mode="ollama-evidence-selection"
+        mode=getattr(selector,"mode","ollama-evidence-selection")
         try:
             payload=selector.chat(question,[{"chunk_id":h.chunk.id,"section":h.chunk.section,"text":h.chunk.text} for h in hits])
             citations=validate_citations(payload,hits)

@@ -49,23 +49,58 @@ def markdown_chunks(source: str, text: str, limit: int = 180) -> list[Chunk]:
     section = "Document"
     lines: list[tuple[int,str]] = []
     chunks: list[Chunk] = []
+    block: list[tuple[int,str]] = []
+    kind = None
     fence = None
-    for n, line in enumerate(text.splitlines(), 1):
-        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
-        if marker:
-            char = marker.group(1)[0]
-            if fence is None:
-                fence = char
-            elif fence == char:
+
+    def flush_lines():
+        nonlocal lines
+        chunks.extend(_chunk_lines(source,section,lines,limit))
+        lines = []
+
+    def flush_block():
+        nonlocal block,kind
+        if block:
+            # Keep complete short tables and fences together, retaining literal
+            # whitespace and exact lines. Oversized blocks use bounded splitting.
+            body = "\n".join(t for _,t in block).strip()
+            if len(body.split()) <= limit and body:
+                loc = f"lines {block[0][0]}-{block[-1][0]}"
+                chunks.append(Chunk(_id(source,section,loc,body),source,section,loc,body))
+            else:
+                chunks.extend(_chunk_lines(source,section,block,limit))
+        block,kind = [],None
+
+    for n,line in enumerate(text.splitlines(),1):
+        marker = re.match(r"^\s*(`{3,}|~{3,})(.*)$",line)
+        if kind == "fence":
+            block.append((n,line))
+            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence) and not marker.group(2).strip():
+                flush_block()
                 fence = None
-        heading = re.match(r"^#{1,6}\s+(.+)$", line)
-        if heading and fence is None:
-            chunks.extend(_chunk_lines(source, section, lines, limit))
-            lines = []
+            continue
+        table = "|" in line and line.strip().startswith("|")
+        if kind == "table" and not table:
+            flush_block()
+        if marker:
+            flush_lines()
+            kind,fence = "fence",marker.group(1)
+            block.append((n,line))
+            continue
+        if table:
+            if kind != "table":
+                flush_lines()
+                kind = "table"
+            block.append((n,line))
+            continue
+        heading = re.match(r"^#{1,6}\s+(.+)$",line)
+        if heading:
+            flush_lines()
             section = heading.group(1).strip()
         else:
             lines.append((n,line))
-    chunks.extend(_chunk_lines(source, section, lines, limit))
+    flush_block()
+    flush_lines()
     return chunks
 
 SUPPORTED_SUFFIXES = {".md", ".txt", ".pdf"}

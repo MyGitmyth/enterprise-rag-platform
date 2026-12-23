@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 from .ingest import Chunk, document_paths, parse_document
 
-PARSER_VERSION = 1
+PARSER_VERSION = 2
 
 @dataclass(frozen=True)
 class RefreshStats:

@@ -29,8 +29,9 @@ class CoreTests(unittest.TestCase):
 
     def test_fenced_heading_not_section(self):
         c=markdown_chunks("a.md","# Main\n```\n# not a heading\n```\nEvidence")
-        self.assertEqual(len(c),1)
+        self.assertEqual([x.section for x in c],["Main","Main"])
         self.assertIn("# not a heading",c[0].text)
+        self.assertEqual(c[1].text,"Evidence")
 
     def test_long_line_preserved(self):
         words=[f"word{i}" for i in range(80)]

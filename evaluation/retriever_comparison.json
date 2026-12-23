@@ -1,0 +1,341 @@
+{
+  "dataset": "unchanged 20-case challenge set",
+  "bm25": {
+    "cases": 20,
+    "recall_at_3": 1.0,
+    "quote_success": 0.6923076923076923,
+    "abstention": 0.42857142857142855,
+    "median_latency_ms": 0.077,
+    "rows": [
+      {
+        "id": "S01",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.514,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S02",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.189,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S03",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.166,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S04",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.054,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S05",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.075,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S06",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.137,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S07",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.079,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S08",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.062,
+        "status": "insufficient_evidence"
+      },
+      {
+        "id": "S09",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.074,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S10",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.382,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S11",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.145,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S12",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.124,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S13",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.081,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S14",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.08,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S15",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.066,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S16",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.074,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S17",
+        "answerable": false,
+        "recall": null,
+        "correct": true,
+        "latency_ms": 0.065,
+        "status": "insufficient_evidence"
+      },
+      {
+        "id": "S18",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.052,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S19",
+        "answerable": false,
+        "recall": null,
+        "correct": true,
+        "latency_ms": 0.025,
+        "status": "insufficient_evidence"
+      },
+      {
+        "id": "S20",
+        "answerable": false,
+        "recall": null,
+        "correct": true,
+        "latency_ms": 0.028,
+        "status": "insufficient_evidence"
+      }
+    ]
+  },
+  "bm25_rerank": {
+    "cases": 20,
+    "recall_at_3": 1.0,
+    "quote_success": 0.6923076923076923,
+    "abstention": 0.42857142857142855,
+    "median_latency_ms": 0.1255,
+    "rows": [
+      {
+        "id": "S01",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.237,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S02",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.222,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S03",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.121,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S04",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.061,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S05",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.239,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S06",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.068,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S07",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.114,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S08",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.158,
+        "status": "insufficient_evidence"
+      },
+      {
+        "id": "S09",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.111,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S10",
+        "answerable": true,
+        "recall": true,
+        "correct": false,
+        "latency_ms": 0.21,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S11",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.08,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S12",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.264,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S13",
+        "answerable": true,
+        "recall": true,
+        "correct": true,
+        "latency_ms": 0.19,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S14",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.193,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S15",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.071,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S16",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.13,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S17",
+        "answerable": false,
+        "recall": null,
+        "correct": true,
+        "latency_ms": 0.157,
+        "status": "insufficient_evidence"
+      },
+      {
+        "id": "S18",
+        "answerable": false,
+        "recall": null,
+        "correct": false,
+        "latency_ms": 0.064,
+        "status": "evidence_found"
+      },
+      {
+        "id": "S19",
+        "answerable": false,
+        "recall": null,
+        "correct": true,
+        "latency_ms": 0.028,
+        "status": "insufficient_evidence"
+      },
+      {
+        "id": "S20",
+        "answerable": false,
+        "recall": null,
+        "correct": true,
+        "latency_ms": 0.113,
+        "status": "insufficient_evidence"
+      }
+    ]
+  }
+}
