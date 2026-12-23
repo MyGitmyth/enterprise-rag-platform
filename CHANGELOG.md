@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Retrieval evaluation now reports mean reciprocal rank (`source_mrr`, plus per-case `reciprocal_rank`) alongside recall@3 and top-1, averaged over answerable questions only.
+
 ## v0.4.0
 
 - Installable distribution with bundled fictional sample corpus; CLI works outside repository.
