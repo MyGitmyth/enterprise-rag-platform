@@ -48,12 +48,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MyGitmyth/smart-llm-gateway
-          ref: e96e830275aeb01a79e49215076bed4809a5cfcb
+          ref: b4b2cd1c24e6c1dfa38d6b55e1d8df0ea9435ea1
           path: gateway
       - uses: actions/checkout@v4
         with:
           repository: MyGitmyth/agentic-enterprise-assistant
-          ref: 80c8900b4781a7dc0c2cd767461c831caa9c991c
+          ref: 43a92264d460926b674ee54fc97a3bb7735cacc3
           path: assistant
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}

@@ -30,6 +30,7 @@ class StructuredTests(unittest.TestCase):
         def transport(req,timeout):
             self.assertTrue(req.full_url.endswith(":8088/v1/complete"))
             self.assertLessEqual(len(json.loads(req.data)["prompt"]),4000)
+            self.assertTrue(json.loads(req.data)["json_mode"])
             return io.BytesIO(json.dumps({"status":"ok","text":json.dumps({"citations":[{"chunk_id":chunks[0].id,"quote":"100 weekdays"}]})}).encode())
         result=answer_question("annual paid leave",Index(chunks),GatewaySelector("fake",transport))
         self.assertEqual(result.status,"insufficient_evidence")
