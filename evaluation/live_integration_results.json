@@ -1,0 +1,132 @@
+{
+  "real_embeddings": "nomic-embed-text",
+  "vector_backend": "Qdrant local mode",
+  "gateway_usage": {
+    "attempts": 3,
+    "accounted_tokens": 524,
+    "estimated_cost_microusd": 0,
+    "unknown_attempts": 0,
+    "day": "2026-12-23",
+    "policy": {
+      "daily_tokens": 100000,
+      "daily_cost_microusd": 0
+    }
+  },
+  "rag_result": {
+    "status": "evidence_found",
+    "answer": "[1] Full-time employees accrue 18 days of annual paid leave per calendar year.",
+    "citations": [
+      {
+        "chunk_id": "1af1a2a1b3115743",
+        "source": "leave.md",
+        "section": "Annual leave",
+        "location": "lines 4-6",
+        "quote": "Full-time employees accrue 18 days of annual paid leave per calendar year."
+      }
+    ],
+    "retrieval": [
+      {
+        "chunk_id": "1af1a2a1b3115743",
+        "source": "leave.md",
+        "score": 0.90167,
+        "lexical_score": 10.29102,
+        "dense_score": 0.8444087238588731
+      },
+      {
+        "chunk_id": "153f13c4ea0c9654",
+        "source": "leave.md",
+        "score": 0.56391,
+        "lexical_score": 5.79945,
+        "dense_score": 0.6957018504057485
+      },
+      {
+        "chunk_id": "e2148c6da5f5832f",
+        "source": "travel.md",
+        "score": 0.37588,
+        "lexical_score": 1.23034,
+        "dense_score": 0.5589110461321507
+      }
+    ],
+    "mode": "gateway-evidence-selection"
+  },
+  "collaboration": {
+    "task_id": "8c21e2aec3a040a58e3e25840f47a8e4",
+    "revision": 4,
+    "phase": "submitted",
+    "proposal": {
+      "start": "2027-01-25",
+      "end": "2027-01-27",
+      "days": 3
+    },
+    "handoffs": [
+      {
+        "agent": "supervisor",
+        "output": "Routed explicit dates to policy specialist"
+      },
+      {
+        "agent": "policy_specialist",
+        "output": {
+          "weekdays": 3,
+          "policy": "Annual leave requests require manager approval. Only weekdays consume balance.",
+          "valid": true
+        },
+        "advisory": {
+          "mode": "gateway",
+          "opinion": "**Facts:**  \n- Annual leave requests require manager approval.  \n- Only weekdays consume balance.  \n\n**Restriction:** Annual leave requests must be approved by the manager. Only weekdays are available."
+        }
+      },
+      {
+        "agent": "balance_specialist",
+        "output": {
+          "available": 12,
+          "required": 3,
+          "sufficient": true
+        }
+      },
+      {
+        "agent": "reviewer",
+        "output": {
+          "recomputed_days": 3,
+          "current_balance": 12,
+          "verified": true
+        },
+        "advisory": {
+          "mode": "gateway",
+          "opinion": "- **Current Balance**: 12  \n- **Recomputed Days**: 3  \n- **Verified**: ✅ True  \n\n**Consistency confirmed.**"
+        }
+      },
+      {
+        "agent": "transaction_executor",
+        "output": "pending_approval"
+      }
+    ],
+    "policy": {
+      "weekdays": 3,
+      "policy": "Annual leave requests require manager approval. Only weekdays consume balance.",
+      "valid": true
+    },
+    "balance": {
+      "available": 12,
+      "required": 3,
+      "sufficient": true
+    },
+    "result": {
+      "status": "pending_approval",
+      "request_id": "80d62c63a90f46caa13642bcf5ddd177",
+      "proposal": {
+        "start": "2027-01-25",
+        "end": "2027-01-27",
+        "days": 3
+      },
+      "trace": [
+        {
+          "node": "router",
+          "intent": "request_leave"
+        },
+        {
+          "node": "manager_gate"
+        }
+      ]
+    }
+  }
+}
