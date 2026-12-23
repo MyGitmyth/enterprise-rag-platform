@@ -1,13 +1,21 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "enterprise-rag-platform"
-version = "0.3.0"
+version = "0.4.0"
 description = "Local-first document retrieval and grounded question answering"
 requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["rag", "retrieval", "bm25", "qdrant", "citations"]
 dependencies = []
+[project.urls]
+Homepage = "https://github.com/MyGitmyth/enterprise-rag-platform"
+Demo = "https://mygitmyth.github.io/MyGitmyth/demos/rag/"
+Issues = "https://github.com/MyGitmyth/enterprise-rag-platform/issues"
 
 [project.optional-dependencies]
 vector = ["qdrant-client>=1.12,<2"]
@@ -21,4 +29,4 @@ enterprise-rag = "enterprise_rag.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-enterprise_rag = ["demo.html"]
+enterprise_rag = ["demo.html", "sample_data/*.md"]

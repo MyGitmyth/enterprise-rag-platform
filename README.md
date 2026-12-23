@@ -6,7 +6,7 @@
 
 A local-first, citation-driven document question-answering system for enterprise policies. It demonstrates how to build a retrieval-augmented application that returns inspectable evidence rather than treating an LLM response as an authoritative answer.
 
-**Status:** v0.3 — working local MVP with a browser demo, persistent parsed-document cache, and explicitly opt-in local LLM evidence selection. Offline mode is tested; live model results are separate.
+**Status:** v0.4 — working local MVP with a browser demo, persistent parsed-document cache, and explicitly opt-in local LLM evidence selection. Offline mode is tested; live model results are separate.
 
 ## Why this project?
 
@@ -48,9 +48,20 @@ flowchart LR
 - Unit and API integration tests, an executable retrieval benchmark, and a GitHub Actions workflow.
 - Container definition running as an unprivileged user.
 
+## Install a versioned release
+
+Download the wheel from [GitHub Releases](https://github.com/MyGitmyth/enterprise-rag-platform/releases) after the release checks pass, then run:
+
+```bash
+python -m pip install ./enterprise_rag_platform-0.4.0-py3-none-any.whl
+enterprise-rag "How many days of annual paid leave do full-time employees accrue?"
+```
+
+The fictional six-document corpus ships inside the wheel, so the command works from any directory without a model, API key, or cloned repository. Use `--corpus /path/to/documents` with your own local Markdown/text/PDF folder (install the PDF extra for native-text PDFs). This package is not published on PyPI.
+
 ## Quick start
 
-Python 3.10+ is required. All commands below run from the repository root.
+Python 3.10+ is required. The editable-install commands below run from the repository root; the installed CLI uses its bundled fictional corpus by default.
 
 ```bash
 python3 -m venv .venv
@@ -83,6 +94,18 @@ enterprise-rag "What is the cafeteria lunch menu?"
 
 The system returns `insufficient_evidence` for that example.
 
+## Use retrieval as a building block
+
+Instead of selecting a model-generated quote, call the retrieval-only endpoint to obtain ranked evidence with exact chunk text and provenance. It works with the configured BM25 or Qdrant retriever. The semantic Qdrant mode may call a local embedding model, but the endpoint never invokes an LLM evidence selector.
+
+```bash
+curl -X POST http://127.0.0.1:8000/retrieve \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"How many days of annual paid leave accrue?","k":3}'
+```
+
+Each hit includes its stable chunk `id`, source, section, location, exact text, rank and lexical/dense/fusion scores. A content-derived `corpus_revision` identifies the exact ordered chunk snapshot and is shared by `/health`, `/documents`, `/retrieve` and `/ask`. An unchanged refresh keeps the revision; a content edit changes it. Scores are retriever-specific ranking signals, not calibrated probabilities. Do not expose this API publicly: it returns raw local document text without authentication.
+
 ## Run the API
 
 ```bash
@@ -108,6 +131,7 @@ The API defaults to offline lexical/extractive mode. With a local Ollama service
 | `GET /health` | Index metrics and latest refresh counts |
 | `GET /documents` | Source catalog |
 | `POST /refresh` | Reconcile added, changed and removed documents |
+| `POST /retrieve` | Ranked evidence chunks and corpus revision; no answer selector |
 | `POST /ask` | Query a complete index snapshot |
 
 This is a local demonstration, not an authenticated multi-tenant service. A failed refresh preserves the previous usable snapshot and returns an error; callers must not mistake that snapshot for current data.
@@ -237,3 +261,7 @@ Optional shared gateway mode: run [Smart LLM Gateway](https://github.com/MyGitmy
 The [first live cross-project run](https://github.com/MyGitmyth/enterprise-rag-platform/actions/runs/51248617744) accounted for three real model calls (525 tokens), found the expected leave source with semantic Qdrant search, and completed both HR advisory calls. The RAG model emitted an invalid selector response and safely abstained; the gateway transport passed, but this was **not** a successful RAG answer. The follow-up gateway JSON-object mode is intended to make the selector more reliable and remains subject to exact-quote validation.
 
 The [follow-up live run](https://github.com/MyGitmyth/enterprise-rag-platform/actions/runs/51249194111) passed after adding JSON-object mode: real Qdrant semantic retrieval returned the expected leave passage, and the Ollama selector returned an exact validated 18-day policy citation. The two HR advisory calls also succeeded (three actual gateway attempts, 524 accounted tokens, zero unknown attempts). See [the observed integration result](evaluation/live_integration_results.json). This is one successful live question, not a broad model accuracy estimate; the 20-case retrieval challenge metrics did not improve.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for focused contributions and [SECURITY.md](SECURITY.md) for responsible vulnerability reporting. Please suggest reproducible retrieval/evaluation improvements using synthetic or public data. If this project is useful to you, a star is appreciated.

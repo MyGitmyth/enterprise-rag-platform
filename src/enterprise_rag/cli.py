@@ -6,11 +6,12 @@ from .ingest import load_corpus
 from .retrieval import Index
 from .answer import answer_question
 from .ollama import Ollama
+from .sample import sample_corpus
 
 def main() -> None:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
-    parser.add_argument("--corpus",type=Path,default=Path("data/policies"))
+    parser.add_argument("--corpus",type=Path,default=sample_corpus(),help="Directory of your own Markdown, text or PDF documents; defaults to the bundled fictional corpus")
     parser.add_argument("--ollama",action="store_true",help="Use local dense embeddings and evidence selection")
     parser.add_argument("--embedding-model",default="nomic-embed-text")
     parser.add_argument("--chat-model",default="qwen3:4b")
